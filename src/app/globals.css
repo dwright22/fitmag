@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  --color-black: #0d0d0d;
+  --color-white: #ffffff;
+  --color-gold: #c9a84c;
+  --color-silver: #a8b2bd;
+  --color-muted: #5a5a5a;
+  --color-surface: #141414;
+  --font-family-sans: var(--font-inter), Inter, sans-serif;
+  --letter-spacing-widest: 0.25em;
+  --letter-spacing-superwide: 0.2em;
+}
+
+:root {
+  --black: #0d0d0d;
+  --white: #ffffff;
+  --gold: #c9a84c;
+  --silver: #a8b2bd;
+  --muted: #5a5a5a;
+  --surface: #141414;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--black);
+  color: var(--white);
+  font-family: var(--font-inter), Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Capsule pill button */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--white);
+  color: var(--white);
+  border-radius: 9999px;
+  padding: 0.75rem 2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  cursor: pointer;
+  background: transparent;
+}
+
+.btn-pill:hover {
+  background-color: var(--white);
+  color: var(--black);
+}
+
+.btn-pill-gold {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-pill-gold:hover {
+  background-color: var(--gold);
+  color: var(--black);
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 60s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Scroll indicator pulse */
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(1); opacity: 0.6; }
+  50% { transform: scaleY(0.5); opacity: 1; }
+}
+
+.scroll-indicator-line {
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* Ken Burns */
+@keyframes kenBurns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.ken-burns {
+  animation: kenBurns 8s ease forwards;
+}
+
+/* Hidden scrollbar for horizontal scroll rows */
+.scroll-track {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scroll-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Particle drift */
+@keyframes drift {
+  from { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 0.08; }
+  90% { opacity: 0.08; }
+  to { transform: translateY(-100px) translateX(10px); opacity: 0; }
+}
