@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 
@@ -69,14 +70,81 @@ export default function CtaSection() {
   );
 }
 
+function ctaNowAngles() {
+  const now = new Date();
+  const h = now.getHours() % 12;
+  const m = now.getMinutes();
+  const s = now.getSeconds();
+  return { hour: h * 30 + m * 0.5, minute: m * 6 + s * 0.1, second: s * 6 };
+}
+
 function AtmosphericScene() {
+  // Same short-arc calibration: start slightly behind real time so the
+  // inView spring feels like a watch "ticking into position", not spinning.
+  const [hourDeg, setHourDeg] = useState(() => ctaNowAngles().hour - 20);
+  const [minuteDeg, setMinuteDeg] = useState(() => ctaNowAngles().minute - 30);
+  const [secondDeg, setSecondDeg] = useState(() => ctaNowAngles().second - 45);
+  const accSecRef = useRef(ctaNowAngles().second);
+  const { ref: inViewRef, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+
+  // Spring to exact current time on scroll into view
+  useEffect(() => {
+    if (!inView) return;
+    const now = new Date();
+    const h = now.getHours() % 12;
+    const m = now.getMinutes();
+    const s = now.getSeconds();
+    const sDeg = s * 6;
+    setHourDeg(h * 30 + m * 0.5);
+    setMinuteDeg(m * 6 + s * 0.1);
+    setSecondDeg(sDeg);
+    accSecRef.current = sDeg;
+  }, [inView]);
+
+  // Live ticking once in view
+  useEffect(() => {
+    if (!inView) return;
+    const interval = setInterval(() => {
+      accSecRef.current += 6;
+      setSecondDeg(accSecRef.current);
+      const now = new Date();
+      setMinuteDeg(now.getMinutes() * 6 + now.getSeconds() * 0.1);
+      setHourDeg((now.getHours() % 12) * 30 + now.getMinutes() * 0.5);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [inView]);
+
+  // Watch center in local coords (after translate(820,390) rotate(-12))
+  const cx = 80, cy = 100;
+
+  // Animate x2/y2 directly — same reason as WatchMini: CSS transformOrigin
+  // on SVG elements is viewport-relative, so nested translate+rotate misaligns.
+  const tip = (deg: number, len: number) => {
+    const r = (deg * Math.PI) / 180;
+    return { x: cx + len * Math.sin(r), y: cy - len * Math.cos(r) };
+  };
+  const hTip = tip(hourDeg, 28);
+  const hBase = tip(hourDeg + 180, 6);
+  const mTip = tip(minuteDeg, 38);
+  const mBase = tip(minuteDeg + 180, 6);
+  const sTip = tip(secondDeg, 42);
+  const sBase = tip(secondDeg + 180, 12);
+
   return (
     <svg
+      ref={inViewRef}
       className="absolute inset-0 w-full h-full"
       viewBox="0 0 1440 900"
       preserveAspectRatio="xMidYMid slice"
       fill="none"
     >
+      <defs>
+        <linearGradient id="watchGloss" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="white" stopOpacity="0.15" />
+          <stop offset="40%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
       {/* Wrist suggestion — blurred organic shape */}
       <ellipse cx="900" cy="500" rx="320" ry="160" fill="rgba(40,30,15,0.4)" />
       <ellipse cx="900" cy="490" rx="280" ry="130" fill="rgba(50,38,18,0.5)" />
@@ -93,7 +161,7 @@ function AtmosphericScene() {
         {/* Hour markers */}
         {Array.from({ length: 12 }).map((_, i) => {
           const a = (i * 30 * Math.PI) / 180;
-          const cx = 80, cy = 100, r = 46;
+          const r = 46;
           return (
             <line
               key={i}
@@ -106,18 +174,36 @@ function AtmosphericScene() {
             />
           );
         })}
-        <line x1="80" y1="100" x2="80" y2="66" stroke="white" strokeWidth="2" strokeLinecap="round" />
-        <line x1="80" y1="100" x2="100" y2="72" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
-        <line x1="80" y1="100" x2="68" y2="124" stroke="#C9A84C" strokeWidth="0.8" strokeLinecap="round" />
-        <circle cx="80" cy="100" r="3" fill="#C9A84C" />
-        {/* Reflection */}
+
+        {/* Hour hand */}
+        <motion.line
+          initial={{ x1: hBase.x, y1: hBase.y, x2: hTip.x, y2: hTip.y }}
+          animate={{ x1: hBase.x, y1: hBase.y, x2: hTip.x, y2: hTip.y }}
+          transition={{ type: "spring", stiffness: 50, damping: 16, delay: 0.2 }}
+          stroke="white" strokeWidth="2.5" strokeLinecap="round"
+        />
+
+        {/* Minute hand */}
+        <motion.line
+          initial={{ x1: mBase.x, y1: mBase.y, x2: mTip.x, y2: mTip.y }}
+          animate={{ x1: mBase.x, y1: mBase.y, x2: mTip.x, y2: mTip.y }}
+          transition={{ type: "spring", stiffness: 50, damping: 16, delay: 0.35 }}
+          stroke="white" strokeWidth="1.5" strokeLinecap="round"
+        />
+
+        {/* Second hand */}
+        <motion.line
+          initial={{ x1: sBase.x, y1: sBase.y, x2: sTip.x, y2: sTip.y }}
+          animate={{ x1: sBase.x, y1: sBase.y, x2: sTip.x, y2: sTip.y }}
+          transition={{ type: "spring", stiffness: 80, damping: 14, delay: 0.5 }}
+          stroke="#C9A84C" strokeWidth="0.9" strokeLinecap="round"
+        />
+
+        {/* Center pivot */}
+        <circle cx={cx} cy={cy} r="3.5" fill="#C9A84C" />
+
+        {/* Reflection overlay */}
         <rect x="28" y="33" width="104" height="134" rx="20" fill="url(#watchGloss)" opacity="0.4" />
-        <defs>
-          <linearGradient id="watchGloss" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="white" stopOpacity="0.15" />
-            <stop offset="40%" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-        </defs>
       </g>
 
       {/* Golden hour light rays */}

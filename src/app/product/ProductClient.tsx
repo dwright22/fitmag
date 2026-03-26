@@ -6,8 +6,74 @@ import { motion } from "framer-motion";
 import { Player } from "@remotion/player";
 import { HeroWatchComposition } from "@/remotion/compositions/HeroWatch";
 import { VARIANTS, PRODUCT_PRICE_DISPLAY } from "@/data/variants";
+import { STRAPS, WINDERS, TRAVEL_TOOLS } from "@/data/accessories";
+import type { Accessory } from "@/data/accessories";
 import { useCart } from "@/context/CartContext";
 import Navigation from "@/components/Navigation";
+
+function AccessoryRow({ accessory }: { accessory: Accessory }) {
+  const { addAccessory } = useCart();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 20,
+        padding: "18px 0",
+        borderBottom: "0.5px solid rgba(255,255,255,0.06)",
+      }}
+    >
+      {/* Color swatch */}
+      <div style={{
+        width: 48, height: 48, borderRadius: 10, flexShrink: 0,
+        background: `${accessory.accentColor}15`,
+        border: `1px solid ${accessory.accentColor}40`,
+        display: "flex", alignItems: "center", justifyContent: "center",
+      }}>
+        <div style={{ width: 16, height: 16, borderRadius: "50%", background: accessory.accentColor, opacity: 0.8 }} />
+      </div>
+
+      {/* Info */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: 500, marginBottom: 2 }}>
+          {accessory.name}
+        </p>
+        <p style={{ color: "var(--muted)", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+          {accessory.subtitle}
+        </p>
+      </div>
+
+      {/* Price */}
+      <p style={{ color: accessory.accentColor, fontSize: 13, fontWeight: 500, flexShrink: 0, marginRight: 16 }}>
+        {accessory.priceDisplay}
+      </p>
+
+      {/* Button */}
+      <button
+        onClick={() => addAccessory(accessory)}
+        className="btn-pill"
+        style={{
+          fontSize: 9, padding: "6px 14px", flexShrink: 0,
+          borderColor: accessory.accentColor, color: accessory.accentColor, letterSpacing: "0.12em",
+        }}
+        onMouseEnter={(e) => {
+          (e.currentTarget as HTMLElement).style.backgroundColor = accessory.accentColor;
+          (e.currentTarget as HTMLElement).style.color = "#0D0D0D";
+        }}
+        onMouseLeave={(e) => {
+          (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
+          (e.currentTarget as HTMLElement).style.color = accessory.accentColor;
+        }}
+      >
+        Add
+      </button>
+    </motion.div>
+  );
+}
 
 function useRealTimeHands() {
   const [hourDeg, setHourDeg] = useState(0);
@@ -266,6 +332,48 @@ export default function ProductClient() {
             >
               Free worldwide shipping · 2-year warranty
             </motion.p>
+          </div>
+        </div>
+
+        {/* ── Accessories section ──────────────────── */}
+        <div style={{ background: "#0D0D0D", padding: "80px 0 100px" }}>
+          <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 48px" }}>
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              style={{ color: "var(--muted)", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.2em", marginBottom: 8 }}
+            >
+              Complete Your Collection
+            </motion.p>
+            <motion.h2
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              style={{ color: "white", fontSize: "clamp(24px, 2.5vw, 36px)", fontWeight: 700, marginBottom: 48 }}
+            >
+              Accessories & Straps
+            </motion.h2>
+
+            {/* Straps */}
+            <p style={{ color: "var(--gold)", fontSize: 9, textTransform: "uppercase", letterSpacing: "0.2em", marginBottom: 8 }}>
+              Straps
+            </p>
+            {STRAPS.map((a) => <AccessoryRow key={a.id} accessory={a} />)}
+
+            {/* Winders */}
+            <p style={{ color: "var(--gold)", fontSize: 9, textTransform: "uppercase", letterSpacing: "0.2em", marginTop: 48, marginBottom: 8 }}>
+              Winders & Cases
+            </p>
+            {WINDERS.map((a) => <AccessoryRow key={a.id} accessory={a} />)}
+
+            {/* Travel & Tools */}
+            <p style={{ color: "var(--gold)", fontSize: 9, textTransform: "uppercase", letterSpacing: "0.2em", marginTop: 48, marginBottom: 8 }}>
+              Travel & Tools
+            </p>
+            {TRAVEL_TOOLS.map((a) => <AccessoryRow key={a.id} accessory={a} />)}
           </div>
         </div>
       </div>

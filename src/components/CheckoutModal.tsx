@@ -9,7 +9,6 @@ import {
   CardElement,
 } from "@stripe/react-stripe-js";
 import { useCart } from "@/context/CartContext";
-import { PRODUCT_PRICE_CENTS, PRODUCT_PRICE_DISPLAY } from "@/data/variants";
 import { fireSuccessToast } from "@/components/SuccessToast";
 
 const CARD_ELEMENT_OPTIONS = {
@@ -35,7 +34,7 @@ type ModalState = "loading" | "ready" | "processing" | "error";
 export default function CheckoutModal({ onClose }: Props) {
   const stripe = useStripe();
   const elements = useElements();
-  const { item, clearCart } = useCart();
+  const { items, totalCents, clearCart } = useCart();
 
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [modalState, setModalState] = useState<ModalState>("loading");
@@ -49,8 +48,8 @@ export default function CheckoutModal({ onClose }: Props) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            amount: PRODUCT_PRICE_CENTS * (item?.qty ?? 1),
-            variant: item?.name ?? "Unknown",
+            amount: totalCents,
+            variant: items[0]?.name ?? "Unknown",
           }),
         });
         const data = await res.json();
@@ -65,7 +64,8 @@ export default function CheckoutModal({ onClose }: Props) {
       }
     }
     init();
-  }, [item]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = async () => {
     if (!stripe || !elements || !clientSecret) return;
@@ -88,10 +88,10 @@ export default function CheckoutModal({ onClose }: Props) {
     }
 
     if (paymentIntent?.status === "succeeded") {
-      const variantName = item?.name ?? "";
+      const firstName = items[0]?.name ?? "";
       clearCart();
       onClose();
-      fireSuccessToast(variantName);
+      fireSuccessToast(firstName);
     }
   };
 
@@ -151,20 +151,24 @@ export default function CheckoutModal({ onClose }: Props) {
         </div>
 
         {/* Order summary */}
-        {item && (
+        {items.length > 0 && (
           <div
-            className="flex justify-between items-center mb-6 pb-5"
+            className="mb-6 pb-5"
             style={{ borderBottom: "0.5px solid rgba(255,255,255,0.08)" }}
           >
-            <div>
-              <p className="text-white text-sm font-medium">{item.name}</p>
-              <p className="text-[11px] uppercase tracking-[0.1em] mt-0.5" style={{ color: "var(--muted)" }}>
-                {item.strap} · Qty {item.qty}
-              </p>
-            </div>
-            <p className="text-sm font-medium" style={{ color: "var(--gold)" }}>
-              {PRODUCT_PRICE_DISPLAY}
-            </p>
+            {items.map((item) => (
+              <div key={item.key} className="flex justify-between items-start mb-3 last:mb-0">
+                <div>
+                  <p className="text-white text-sm font-medium">{item.name}</p>
+                  <p className="text-[11px] uppercase tracking-[0.1em] mt-0.5" style={{ color: "var(--muted)" }}>
+                    {item.strap} · Qty {item.qty}
+                  </p>
+                </div>
+                <p className="text-sm font-medium ml-4 shrink-0" style={{ color: "var(--gold)" }}>
+                  {item.priceDisplay}
+                </p>
+              </div>
+            ))}
           </div>
         )}
 
@@ -227,7 +231,7 @@ export default function CheckoutModal({ onClose }: Props) {
                 (e.currentTarget as HTMLElement).style.color = isProcessing ? "var(--muted)" : "var(--gold)";
               }}
             >
-              {isProcessing ? "Processing…" : `Pay ${PRODUCT_PRICE_DISPLAY}`}
+              {isProcessing ? "Processing…" : `Pay $${(totalCents / 100).toLocaleString()}`}
             </button>
 
             <p

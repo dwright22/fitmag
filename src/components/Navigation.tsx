@@ -14,8 +14,8 @@ const links = [
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
-  const { item, open } = useCart();
-  const itemCount = item ? item.qty : 0;
+  const { items, open } = useCart();
+  const itemCount = items.reduce((sum, i) => sum + i.qty, 0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 80);

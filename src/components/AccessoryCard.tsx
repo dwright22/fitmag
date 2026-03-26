@@ -84,8 +84,7 @@ export function AccessoryCard({
   index: number;
   inView: boolean;
 }) {
-  // TODO: implement accessory cart — for now just opens the drawer
-  const { open } = useCart();
+  const { addAccessory } = useCart();
 
   return (
     <motion.div
@@ -231,7 +230,7 @@ export function AccessoryCard({
 
       {/* Add to Cart */}
       <button
-        onClick={open}
+        onClick={() => addAccessory(accessory)}
         className="btn-pill"
         style={{
           fontSize: 9,
